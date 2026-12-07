@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Gudang PMT</title>
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--tx:#1d2b1f;--mut:#6b7a6d;--bd:#e2e8de;--pri:#2f7d32;--pri2:#e8f3e6;--yel:#e6a700;--red:#d3392f;--blu:#2a6fb0}
+@media(prefers-color-scheme:dark){:root{--bg:#121712;--card:#1b231c;--tx:#e8efe8;--mut:#93a395;--bd:#2a352b;--pri:#5fbf64;--pri2:#223a24;--yel:#f0b72f;--red:#f0675d;--blu:#6aa9e6}
+.ok{background:#1f3d22!important;color:#8fdc94!important}.warn{background:#3d3210!important;color:#f0c75a!important}.bad{background:#44211e!important;color:#f59c94!important}.info{background:#1c3550!important;color:#8fc2f2!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:1.4rem;margin:0}
+.sub{color:var(--mut);font-size:.85rem}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;color:var(--mut);padding:8px 16px;border-radius:9px;font-size:.95rem;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.card h2{font-size:1rem;margin:0 0 12px}
+.kpi .l{color:var(--mut);font-size:.8rem}
+.kpi .v{font-size:1.7rem;font-weight:700;margin:2px 0}
+.kpi .n{font-size:.78rem;color:var(--mut)}
+.kpi .ic{float:right;font-size:1.5rem}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px}
+.bars .b{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%}
+.bars .bw{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.bars .bw i{display:block;width:100%;max-width:46px;background:var(--pri);border-radius:6px 6px 0 0;min-height:3px}
+.bars .bw span{margin-bottom:4px;color:var(--tx);font-weight:600;font-size:.72rem}
+.bars .lb{font-style:normal;font-size:.72rem;color:var(--mut);text-align:center;margin-top:4px;height:2.5em;line-height:1.25;overflow:hidden;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dryer{margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;margin-bottom:4px}
+.track{height:12px;background:var(--pri2);border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:8px;background:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{text-align:left;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--bd)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+.ok{background:#e1f3e2;color:#1f6b24}.warn{background:#fdf0cc;color:#8a6400}.bad{background:#fbe0dd;color:#a82820}.info{background:#dcebf8;color:#1d5a93}
+input[type=search]{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin-bottom:10px;font-size:.9rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--mut);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}
+input[type=date]{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:.9rem}
+.btn,.chips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.warnbox{padding:8px 12px;border-radius:10px;font-size:.82rem;margin-bottom:10px}
+td.n,th.n{text-align:right}
+tfoot td{font-weight:700;border-top:2px solid var(--bd)}
+@media print{.tabs,.ctl,.chips,.noprint,footer,#err,header a{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+.hide{display:none}
+#err{background:#fbe0dd;color:#a82820;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:none}
+footer{color:var(--mut);font-size:.75rem;text-align:center;margin:18px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>🌽 Dashboard Gudang PMT</h1>
+    <div class="sub">Jagung &amp; Stok Saprodi · Diperbarui <span id="upd">memuat...</span> · <a href="#" onclick="muat();return false" style="color:var(--pri)">Muat ulang</a></div>
+  </div>
+  <div class="tabs">
+    <button id="t1" class="on" onclick="tab(1)">🌽 Stok Jagung</button>
+    <button id="t2" onclick="tab(2)">📦 Stok Saprodi</button>
+    <button id="t3" onclick="tab(3)">📅 Laporan</button>
+  </div>
+</header>
+<div id="err"></div>
+
+<section id="p1">
+  <div class="card" style="margin-bottom:12px"><h2>💰 Harga pembelian pabrik</h2><div id="harga"></div></div>
+  <div class="grid kpis" id="k1"></div>
+  <div class="grid two">
+    <div class="card"><h2>Tongkol masuk per lahan (kg)</h2><div class="bars" id="cLahan"></div></div>
+    <div class="card"><h2>Bed Dryer &amp; Lantai</h2><div id="dryers"></div><div class="sub">Kapasitas ~11 ton per dryer. Hijau = tongkol, biru = pipil yang sedang dikeringkan.</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h2>Tongkol masuk 7 hari terakhir (kg)</h2><div class="bars" id="cHari"></div></div>
+    <div class="card"><h2>Pengiriman pipil ke pabrik (status Dikirim)</h2><div id="kirim"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:12px"><h2>Rekap DO PMT (total masuk &amp; rincian per petani/lahan)</h2><div id="tPMT"></div></div>
+  <div class="card hide" id="cPipilBeli" style="margin-bottom:12px"><h2>🌾 Pipil masuk (pembelian dari DO)</h2><div id="pipilBeli"></div></div>
+  <div class="card"><h2>Kiriman tongkol terbaru</h2><div class="scroll"><table id="tIn"></table></div>
+    <div class="sub" style="margin-top:8px">Menampilkan 30 lot terbaru. Berat bayar = berat timbang dikurangi refraksi KA dan biji rusak.</div></div>
+</section>
+
+<section id="p2" class="hide">
+  <div class="grid kpis" id="k2"></div>
+  <div class="grid two">
+    <div class="card"><h2>Komposisi status stok</h2><div id="status"></div></div>
+    <div class="card"><h2>Barang keluar terbanyak</h2><div class="bars" id="cKeluar"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:12px"><h2>Daftar stok barang</h2>
+    <input type="search" id="q" placeholder="Cari nama barang..." oninput="renderStok()">
+    <div class="scroll"><table id="tStok"></table></div></div>
+  <div class="card"><h2>Transaksi terbaru</h2><div class="scroll"><table id="tTr"></table></div></div>
+</section>
+<section id="p3" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2>📅 Laporan periode</h2>
+    <div class="ctl">
+      <label>Dari <input type="date" id="rDari"></label>
+      <label>Sampai <input type="date" id="rSampai"></label>
+      <button class="btn pri" onclick="muatLaporan()">Tampilkan</button>
+    </div>
+    <div class="chips">
+      <button onclick="preset('jj')">Jumat–Jumat lalu</button>
+      <button onclick="preset('jn')">Jumat ini → hari ini</button>
+      <button onclick="preset('7')">7 hari terakhir</button>
+      <button onclick="preset('b')">Bulan ini</button>
+    </div>
+  </div>
+  <div id="rBody"><div class="sub">Pilih rentang tanggal lalu tekan Tampilkan.</div></div>
+</section>
+<footer>Dashboard Gudang PMT · data langsung dari Google Sheets</footer>
+</div>
+
+<script>
+let DATA={dryer:[],kirim:[],harian:[],masuk:[],stok:[],trans:[],keluar:[],pipilStok:0,harga:{terbaru:[],riwayat:[]},pipilDryer:[],pipilBeli:null};
+const $=id=>document.getElementById(id);
+const fmt=n=>(Number(n)||0).toLocaleString("id-ID");
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const kpi=(ic,l,v,n)=>`<div class="card kpi"><span class="ic">${ic}</span><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+
+function tab(n){
+  [1,2,3].forEach(i=>{$("p"+i).classList.toggle("hide",i!==n);$("t"+i).classList.toggle("on",i===n)});
+  if(n===3&&!window._lapInit){window._lapInit=1;preset("jj")}
+}
+
+function bars(el,arr,col){
+  if(!arr||!arr.length){$(el).innerHTML="<div class='sub'>Belum ada data</div>";return}
+  const m=Math.max(1,...arr.map(a=>a[1]));
+  $(el).innerHTML=arr.map(a=>`<div class="b"><div class="bw"><span>${fmt(a[1])}</span><i style="height:${a[1]/m*80}%;${col?"background:"+col:""}"></i></div><em class="lb" title="${esc(a[0])}">${esc(a[0])}</em></div>`).join("");
+}
+
+function stat(s){
+  const t=String(s.status||"");
+  return s.stok<=0||/kosong/i.test(t)?["Kosong","bad"]:/menipis/i.test(t)?["Menipis","warn"]:["Aman","ok"];
+}
+
+function tk(s){const p=String(s||"").split("/");return p.length===3?new Date(p[2],p[1]-1,p[0]).getTime():0}
+
+function selPill(s){
+  if(s===null||s===undefined)return '<span class="pill info">harga awal</span>';
+  if(s===0)return '<span class="pill info">tetap</span>';
+  return s>0?`<span class="pill ok">▲ +${fmt(s)}</span>`:`<span class="pill bad">▼ ${fmt(s)}</span>`;
+}
+function hargaUI(){
+  const H=DATA.harga||{terbaru:[],riwayat:[]};
+  if(!H.terbaru.length)return "<div class='sub'>Belum ada data di sheet Harga Pabrik</div>";
+  const u=H.terbaru.find(x=>x.pabrik.toLowerCase()===String(H.label||"").toLowerCase())||H.terbaru[0];
+  const lain=H.terbaru.filter(x=>x!==u).map(x=>`<div class="row"><span>${esc(x.pabrik)} <span class="sub">(${esc(x.tgl)})</span></span><b>Rp ${fmt(x.harga)}/kg</b></div>`).join("");
+  const riw=(H.riwayat||[]).map(r=>`<tr><td>${esc(r.tgl)}</td><td>Rp ${fmt(r.harga)}</td><td>${selPill(r.selisih)}</td></tr>`).join("");
+  return `<div class="grid two" style="margin:0"><div>
+    <div class="sub">${esc(u.pabrik)} · berlaku mulai ${esc(u.tgl)}</div>
+    <div style="font-size:2.1rem;font-weight:700;margin:2px 0">Rp ${fmt(u.harga)}<span class="sub">/kg</span></div>${selPill(u.selisih)}
+    <div style="margin-top:12px">${lain}</div></div>
+    <div><div class="sub" style="margin-bottom:6px">Riwayat perubahan</div>
+    <table><tr><th>Tanggal</th><th>Harga/kg</th><th>Perubahan</th></tr>${riw||"<tr><td colspan='3'>-</td></tr>"}</table></div></div>`;
+}
+
+function dryerUI(){
+  const pdr=DATA.pipilDryer||[];
+  return DATA.dryer.map(d=>{
+    const lantai=d.n==="Lantai",cap=lantai?null:11000,pip=d.pipil||0,tot=d.kg+pip;
+    const pT=cap?Math.min(100,d.kg/cap*100):(d.kg?100:0),pP=cap?Math.max(0,Math.min(100-pT,pip/cap*100)):0;
+    const lab=cap?fmt(tot)+" kg / 11.000 ("+Math.round(Math.min(100,tot/cap*100))+"%)":fmt(d.kg)+" kg";
+    return `<div class="dryer"><div class="row"><b>${esc(d.n)}</b><span>${lab}</span></div><div class="track" style="display:flex"><i style="width:${pT}%;${cap?"":"background:var(--yel)"}"></i>${pP?`<i style="width:${pP}%;background:var(--blu);border-radius:0 8px 8px 0"></i>`:""}</div>${pip?`<div class="sub">🌾 ${fmt(pip)} kg pipil${d.kg?" + "+fmt(d.kg)+" kg tongkol":""}</div>`:""}</div>`}).join("")
+   +(pdr.length?`<div class="sub" style="margin:10px 0 4px"><b>🌾 Pipil di bed dryer (estimasi)</b></div>`
+     +pdr.map(b=>`<div class="row sub"><span>${esc(b.dryer)} · ${esc(b.id)} (lot ${esc(b.lot)}) · ${fmt(b.kg)} kg · KA ${b.ka}% → ~${Math.round(b.kaEst*10)/10}% (~${fmt(b.kgEst)} kg)</span><span>${b.siap?"✅ siap diambil":"selesai ±"+esc(b.selesai)}</span></div>`).join(""):"");
+}
+
+function jagung(){
+  const M=DATA.masuk,tot=M.reduce((a,b)=>a+b.kg,0),bayar=M.reduce((a,b)=>a+b.bayar,0);
+  const urut=M.slice().sort((a,b)=>tk(b.tgl)-tk(a.tgl));
+  const ka=tot?M.reduce((a,b)=>a+b.ka*b.kg,0)/tot:0;
+  const dr=DATA.dryer.reduce((a,b)=>a+b.kg,0),kr=DATA.kirim.reduce((a,b)=>a+b.kg,0);
+  $("k1").innerHTML=kpi("🌽","Berat timbang masuk",fmt(tot)+" kg",M.length+" lot · bayar "+fmt(bayar)+" kg")
+    +kpi("💧","Rata-rata KA",ka.toFixed(1)+"%","tertimbang berat")
+    +kpi("🔥","Tongkol di dryer &amp; lantai",fmt(dr)+" kg","menunggu dipipil")
+    +kpi("🏭","Stok pipil gudang",fmt(DATA.pipilStok)+" kg","siap kirim · terkirim: "+fmt(kr)+" kg");
+
+  const lh={};
+  M.forEach(m=>{const l=(m.pet||m.pemasok||"Lainnya").split(" / ").pop();lh[l]=(lh[l]||0)+m.kg});
+  bars("cLahan",Object.entries(lh).sort((a,b)=>b[1]-a[1]).slice(0,8));
+  bars("cHari",DATA.harian,"var(--blu)");
+
+  $("dryers").innerHTML=dryerUI();
+
+  const km=Math.max(1,...DATA.kirim.map(k=>k.kg));
+  $("kirim").innerHTML=DATA.kirim.map(k=>`<div class="dryer"><div class="row"><b>${esc(k.t)}</b><span>${fmt(k.kg)} kg</span></div><div class="track"><i style="width:${k.kg/km*100}%;background:var(--blu)"></i></div></div>`).join("")
+    ||"<div class='sub'>Belum ada pengiriman berstatus Dikirim</div>";
+  
+  $("harga").innerHTML=hargaUI();
+  $("tPMT").innerHTML=pmt();
+
+  $("tIn").innerHTML="<tr><th>ID Lot</th><th>Tgl</th><th>Pemasok</th><th>Jenis DO</th><th>ID DO</th><th>Petani / Lahan</th><th>Timbang (kg)</th><th>KA</th><th>Biji rusak</th><th>Ref. KA</th><th>Ref. rusak</th><th>Bayar (kg)</th><th>Harga/kg</th></tr>"
+    +(urut.slice(0,30).map(m=>{
+      const c=m.rKA===0?"ok":m.rKA<=5?"warn":"bad",rc=m.rusak>5?"bad":"ok";
+      return `<tr><td>${esc(m.lot)}</td><td>${esc(m.tgl)}</td><td>${esc(m.pemasok)}</td><td><span class="pill info">${esc(m.jenis||"-")}</span></td><td>${esc(m.idDO)}</td><td>${esc(m.pet)}</td><td>${fmt(m.kg)}</td><td>${m.ka}%</td><td><span class="pill ${rc}">${m.rusak}%</span></td><td><span class="pill ${c}">${m.rKA}%</span></td><td>${m.rRusak}%</td><td><b>${fmt(m.bayar)}</b></td><td>${fmt(m.harga)}</td></tr>`}).join("")
+      ||"<tr><td colspan='13' style='text-align:center'>Belum ada data masuk</td></tr>");
+}
+
+// ===== PIPIL DIBELI: kartu di tab Stok Jagung =====
+function pipilStokUI(){
+  const p=DATA.pipilBeli,box=$("cPipilBeli");
+  if(!p){box.classList.add("hide");return}               // sheet Inbound Pipil belum ada: kartu disembunyikan
+  box.classList.remove("hide");
+  $("k1").insertAdjacentHTML("beforeend",kpi("🌾","Pipil dibeli",fmt(p.kg)+" kg",p.n+" lot · bayar "+fmt(p.bayar)+" kg · KA "+p.ka.toFixed(1)+"%"));
+  const pdr=DATA.pipilDryer||[],kgD=pdr.reduce((a,b)=>a+b.kg,0);
+  if(pdr.length)$("k1").insertAdjacentHTML("beforeend",kpi("🔥","Pipil di bed dryer",fmt(kgD)+" kg",pdr.length+" batch · belum siap kirim"));
+  const jenis=(p.jenis||[]).map(x=>`<span class="pill info">${esc(x.n)}: ${fmt(x.kg)} kg · ${x.kiriman} lot</span>`).join(" ");
+  const rows=(p.daftar||[]).slice(0,15).map(x=>[esc(x.tgl),esc(x.lot),esc(x.pemasok),`<span class="pill info">${esc(x.jenis)}</span>`,esc(x.pet),fmt(x.kg),x.ka+"%",
+    `<span class="pill ${x.ref===0?"ok":x.ref<=9.6?"warn":"bad"}">${x.ref}%</span>`,`<b>${fmt(x.bayar)}</b>`,x.harga?fmt(x.harga):"-"]);
+  $("pipilBeli").innerHTML=
+    (p.tanpa?`<div class="warnbox warn">⚠️ ${p.tanpa} lot pipil belum punya harga beli. Umumkan harganya dengan <b>!harga pipil [harga]</b>.</div>`:"")
+    +`<div class="row"><span>${p.n} lot · timbang <b>${fmt(p.kg)} kg</b> · bayar <b>${fmt(p.bayar)} kg</b> · KA rata-rata <b>${p.ka.toFixed(1)}%</b></span><b>Rp ${fmt(p.nilai)}</b></div>`
+    +`<div style="margin:8px 0 12px">${jenis||"<span class='sub'>Belum ada pipil dibeli</span>"}</div>`
+    +tbl(["Tgl","Lot","Pemasok","Jenis DO","Petani / Lahan","Timbang (kg)","KA","Refraksi","Bayar (kg)","Harga/kg"],rows,null,5)
+    +`<div class="sub" style="margin-top:8px">Menampilkan ${Math.min(15,p.daftar.length)} lot terbaru dari ${p.nDaftar} lot. Pipil yang dibeli langsung masuk stok pipil gudang (lihat kartu "Stok pipil gudang"), kecuali yang sedang di bed dryer.</div>`;
+}
+
+function pmt(){
+  const g={};
+  DATA.masuk.filter(m=>m.jenis==="DO PMT").forEach(m=>{
+    const x=g[m.pemasok]=g[m.pemasok]||{kg:0,p:{}};
+    x.kg+=m.kg;x.p[m.pet]=(x.p[m.pet]||0)+m.kg;
+  });
+  return Object.keys(g).map(n=>`<div class="dryer"><div class="row"><b>DO PMT ${esc(n)}</b><span>${fmt(g[n].kg)} kg</span></div>`
+    +Object.entries(g[n].p).map(([k,v])=>`<div class="row sub"><span>↳ ${esc(k)}</span><span>${fmt(v)} kg</span></div>`).join("")+"</div>").join("")
+    ||"<div class='sub'>Belum ada transaksi DO PMT</div>";
+}
+
+function renderStok(){
+  const q=$("q").value.toLowerCase(),mx=Math.max(1,...DATA.stok.map(x=>x.stok));
+  $("tStok").innerHTML="<tr><th>Barang</th><th>Stok</th><th style='min-width:120px'>Level</th><th>Kemasan</th><th>Status</th></tr>"
+    +(DATA.stok.filter(s=>s.n.toLowerCase().includes(q)).map(s=>{
+      const [t,c]=stat(s),p=Math.min(100,s.stok/mx*100),col=c==="bad"?"var(--red)":c==="warn"?"var(--yel)":"var(--pri)";
+      return `<tr><td><b>${esc(s.n)}</b></td><td>${fmt(s.stok)} ${esc(s.sat)}</td><td><div class="track"><i style="width:${p}%;background:${col}"></i></div></td><td>${esc(s.kemasan)}</td><td><span class="pill ${c}">${t}</span></td></tr>`}).join("")
+      ||"<tr><td colspan='5' style='text-align:center'>Data stok tidak ditemukan</td></tr>");
+}
+
+function saprodi(){
+  const c={Aman:0,Menipis:0,Kosong:0};
+  DATA.stok.forEach(s=>c[stat(s)[0]]++);
+  const aj=DATA.trans.filter(t=>t.st==="Diajukan").length,tot=DATA.stok.length||1;
+  $("k2").innerHTML=kpi("📦","Jenis barang",DATA.stok.length,"terdaftar di gudang")
+    +kpi("⚠️","Stok menipis",c.Menipis,"perlu segera dicek")
+    +kpi("🚫","Stok kosong",c.Kosong,"perlu pengadaan")
+    +kpi("⏳","Menunggu ACC",aj,"pengajuan berstatus Diajukan");
+  const cl={Aman:"var(--pri)",Menipis:"var(--yel)",Kosong:"var(--red)"};
+  $("status").innerHTML=`<div class="track" style="height:22px;display:flex">${Object.keys(c).map(k=>`<i style="width:${c[k]/tot*100}%;background:${cl[k]};border-radius:0"></i>`).join("")}</div>`
+    +`<div class="legend">${Object.keys(c).map(k=>`<span><span class="dot" style="background:${cl[k]}"></span>${k}: <b>${c[k]}</b></span>`).join("")}</div>`
+    +`<div class="sub" style="margin-top:10px">Perlu perhatian: ${esc(DATA.stok.filter(s=>stat(s)[0]!=="Aman").map(s=>s.n).join(", ")||"-")}</div>`;
+  bars("cKeluar",DATA.keluar,"var(--yel)");
+  renderStok();
+  $("tTr").innerHTML="<tr><th>ID</th><th>Tgl</th><th>Jenis</th><th>Barang</th><th>Jumlah</th><th>PIC</th><th>Status</th></tr>"
+    +(DATA.trans.map(t=>`<tr><td><code>${esc(t.id)}</code></td><td>${esc(t.tgl)}</td><td><span class="pill ${t.jenis==="Masuk"?"info":"warn"}">${esc(t.jenis)}</span></td><td>${esc(t.brg)}</td><td>${esc(t.jml)}</td><td>${esc(t.pic)}</td><td><span class="pill ${t.st==="Diterima"?"ok":"warn"}">${t.st==="Diterima"?"✅ ":"⏳ "}${esc(t.st)}</span></td></tr>`).join("")
+      ||"<tr><td colspan='7' style='text-align:center'>Belum ada transaksi saprodi</td></tr>");
+}
+
+// ===== LAPORAN PERIODE =====
+let LAP=null;
+const rp=n=>"Rp "+fmt(Math.round(n));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const tglID=s=>String(s).split("-").reverse().join("/");
+function jumatTerakhir(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+2)%7));return d}
+function preset(k){
+  const t=new Date();t.setHours(0,0,0,0);const f=jumatTerakhir();let a,b;
+  if(k==="jj"){b=f;a=new Date(f);a.setDate(a.getDate()-7)}
+  else if(k==="jn"){a=f;b=t}
+  else if(k==="7"){b=t;a=new Date(t);a.setDate(a.getDate()-6)}
+  else{a=new Date(t.getFullYear(),t.getMonth(),1);b=t}
+  $("rDari").value=iso(a);$("rSampai").value=iso(b);muatLaporan();
+}
+function muatLaporan(){
+  const a=$("rDari").value,b=$("rSampai").value;
+  if(!a||!b){alert("Isi tanggal Dari dan Sampai.");return}
+  if(a>b){alert("Tanggal Dari tidak boleh lebih besar dari Sampai.");return}
+  $("rBody").innerHTML="<div class='sub'>Memuat laporan...</div>";
+  google.script.run
+    .withSuccessHandler(function(L){
+      if(!L||L.error){$("rBody").innerHTML="<div class='warnbox bad'>Gagal memuat: "+esc(L&&L.error||"data kosong")+"</div>";return}
+      LAP=L;laporanUI(L);
+    })
+    .withFailureHandler(function(e){$("rBody").innerHTML="<div class='warnbox bad'>Gagal memuat: "+esc(e.message)+"</div>"})
+    .getLaporan(a,b);
+}
+function tbl(head,rows,foot,nt){
+  nt=nt||1;
+  const c=i=>i>=nt?' class="n"':'';
+  return `<div class="scroll"><table><tr>${head.map((h,i)=>`<th${c(i)}>${h}</th>`).join("")}</tr>`
+    +(rows.length?rows.map(r=>"<tr>"+r.map((x,i)=>`<td${c(i)}>${x}</td>`).join("")+"</tr>").join(""):`<tr><td colspan="${head.length}" style="text-align:center">Tidak ada data</td></tr>`)
+    +`${foot?"<tfoot><tr>"+foot.map((x,i)=>`<td${c(i)}>${x}</td>`).join("")+"</tr></tfoot>":""}</table></div>`;
+}
+// ----- bagian pembelian pipil di Laporan -----
+function pipilUI(L){
+  const p=L.pipil;
+  if(!p)return "";
+  let h=`<h2 style="margin:18px 0 10px;font-size:1.1rem">🌾 Pembelian pipil <span class="sub">(jagung pipilan dari DO)</span></h2>`;
+  if(p.tanpa)h+=`<div class="warnbox warn">⚠️ ${p.tanpa} lot pipil belum punya harga beli, nilainya belum dihitung. Umumkan harganya dengan <b>!harga pipil [harga]</b> atau cek sheet Harga Pabrik.</div>`;
+  h+=`<div class="grid two"><div class="card"><h2>Pipil per jenis DO</h2>`
+   +tbl(["Jenis DO","Lot","Timbang (kg)","Bayar (kg)","Nilai (Rp)"],p.jenis.map(x=>[esc(x.n),x.kiriman,fmt(x.kg),fmt(x.bayar),fmt(x.nilai)]),["Total",p.n,fmt(p.kg),fmt(p.bayar),fmt(p.nilai)])
+   +`</div><div class="card"><h2>Pipil per hari (kg timbang)</h2><div class="bars" id="rHariP"></div></div></div>`;
+  h+=`<div class="card" style="margin-bottom:12px"><h2>Pipil per pemasok (10 teratas)</h2>`
+   +tbl(["Pemasok","Jenis DO","Lot","KA rata-rata","Bayar (kg)","Nilai (Rp)"],p.pemasok.map(x=>[esc(x.n),esc(x.jenis),x.kiriman,x.ka.toFixed(1)+"%",fmt(x.bayar),fmt(x.nilai)]),null,2)+`</div>`;
+  h+=`<div class="card" style="margin-bottom:12px"><h2>Daftar lot pipil</h2>`
+   +tbl(["Tgl","Lot","Pemasok","Jenis DO","Petani / Lahan","Timbang (kg)","KA","Refraksi","Bayar (kg)","Harga/kg","Nilai (Rp)"],
+     p.daftar.map(x=>[esc(x.tgl),esc(x.lot),esc(x.pemasok),`<span class="pill info">${esc(x.jenis)}</span>`,esc(x.pet),fmt(x.kg),x.ka+"%",
+       `<span class="pill ${x.ref===0?"ok":x.ref<=9.6?"warn":"bad"}">${x.ref}%</span>`,`<b>${fmt(x.bayar)}</b>`,x.harga?fmt(x.harga):"-",x.adaNilai?fmt(x.nilai):'<span class="pill warn">belum ada harga</span>']),null,5)
+   +`<div class="sub" style="margin-top:8px">${p.nDaftar>p.daftar.length?"Menampilkan "+p.daftar.length+" lot terbaru dari "+p.nDaftar+" lot pada periode. ":""}Berat bayar = berat timbang dikurangi refraksi KA (tabel refraksi pipil).</div></div>`;
+  return h;
+}
+function pipilTeks(L){
+  const p=L.pipil;
+  if(!p)return [];
+  return ["","*PEMBELIAN PIPIL*","Kiriman: "+p.n+" lot","Berat timbang: "+fmt(p.kg)+" kg","Berat bayar: "+fmt(p.bayar)+" kg","Nilai: "+rp(p.nilai)]
+    .concat(p.jenis.map(x=>"- "+x.n+": "+fmt(x.bayar)+" kg, "+rp(x.nilai)))
+    .concat(["","*TOTAL PEMBELIAN (BONGGOL + PIPIL)*",rp(L.masuk.nilai+p.nilai)]);
+}
+function laporanUI(L){
+  const m=L.masuk,k=L.keluar;
+  const hb=m.bayar?m.nilai/m.bayar:0,hj=k.kgBernilai?k.nilai/k.kgBernilai:0;
+  let h=`<div class="noprint" style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px"><button class="btn" onclick="salinLaporan()">📋 Salin untuk WhatsApp</button><button class="btn" onclick="window.print()">🖨️ Cetak / PDF</button></div>`
+   +`<div class="sub" style="margin-bottom:8px">Periode <b>${tglID(L.dari)} – ${tglID(L.sampai)}</b> (${L.hari} hari)</div>`;
+  if(m.tanpa)h+=`<div class="warnbox warn">⚠️ ${m.tanpa} lot pembelian belum punya harga beli, nilainya belum dihitung. Cek sheet Harga Pabrik.</div>`;
+  if(k.tanpaNilai)h+=`<div class="warnbox warn">⚠️ ${k.tanpaNilai} DO keluar belum diisi nilai rupiahnya (kolom K sheet Outbound DO).</div>`;
+  if(k.pending)h+=`<div class="warnbox info">ℹ️ ${k.pending} DO masih berstatus Diajukan dan belum dihitung di total keluar.</div>`;
+  const pp=L.pipil,hbp=pp&&pp.bayar?pp.nilai/pp.bayar:0;
+  h+=`<div class="grid kpis">`
+   +kpi("🛒","Pembelian bonggol",rp(m.nilai),fmt(m.kg)+" kg timbang · "+fmt(m.bayar)+" kg bayar · "+m.n+" lot")
+   +(pp?kpi("🌾","Pembelian pipil",rp(pp.nilai),fmt(pp.kg)+" kg timbang · "+fmt(pp.bayar)+" kg bayar · "+pp.n+" lot")
+       +kpi("🧾","Total pembelian",rp(m.nilai+pp.nilai),"bonggol + pipil · "+(m.n+pp.n)+" lot"):"")
+   +kpi("🚛","Jagung keluar",rp(k.nilai),fmt(k.kg)+" kg netto · "+k.n+" DO")
+   +kpi("💲","Rata-rata harga beli bonggol",rp(hb)+"/kg","per kg berat bayar")
+   +(pp?kpi("💲","Rata-rata harga beli pipil",hbp?rp(hbp)+"/kg":"-","per kg berat bayar · KA rata-rata "+pp.ka.toFixed(1)+"%"):"")
+   +kpi("💲","Rata-rata harga jual",hj?rp(hj)+"/kg":"-","per kg netto, DO yang sudah diisi nilainya")
+   +`</div>`;
+  h+=`<div class="grid two"><div class="card"><h2>Pembelian per jenis DO</h2>`
+   +tbl(["Jenis DO","Kiriman","Timbang (kg)","Bayar (kg)","Nilai (Rp)"],m.jenis.map(x=>[esc(x.n),x.kiriman,fmt(x.kg),fmt(x.bayar),fmt(x.nilai)]),["Total",m.n,fmt(m.kg),fmt(m.bayar),fmt(m.nilai)])
+   +`</div><div class="card"><h2>Pembelian per hari (kg timbang)</h2><div class="bars" id="rHari"></div></div></div>`;
+  h+=`<div class="card" style="margin-bottom:12px"><h2>Pembelian per pemasok (10 teratas)</h2>`
+   +tbl(["Pemasok","Jenis DO","Kiriman","Bayar (kg)","Nilai (Rp)"],m.pemasok.map(x=>[esc(x.n),esc(x.jenis),x.kiriman,fmt(x.bayar),fmt(x.nilai)]),null,2)+`</div>`;
+  h+=pipilUI(L);
+  h+=`<div class="card" style="margin-bottom:12px"><h2>Jagung keluar per customer</h2>`
+   +tbl(["Customer","DO","Netto (kg)","Nilai (Rp)"],k.customer.map(x=>[esc(x.n),x.jml,fmt(x.kg),fmt(x.nilai)]),["Total",k.n,fmt(k.kg),fmt(k.nilai)])+`</div>`;
+  h+=`<div class="card"><h2>Daftar DO keluar</h2>`
+   +tbl(["Tgl","ID DO","Customer","No DO","Netto (kg)","Ditolak (kg)","Nilai (Rp)","Status"],
+     k.daftar.map(x=>[esc(x.tgl),esc(x.id),esc(x.customer),esc(x.noDO),fmt(x.kg),fmt(x.ditolak),x.adaNilai?fmt(x.nilai):'<span class="pill warn">belum diisi</span>',`<span class="pill ${x.status==="Dikirim"?"ok":"warn"}">${esc(x.status)}</span>`]),null,4)+`</div>`;
+  if(L.saprodi){
+    const sp=L.saprodi;
+    h+=`<h2 style="margin:18px 0 10px;font-size:1.1rem">📦 Saprodi <span class="sub">(transaksi berstatus Diterima)</span></h2>`;
+    if(sp.error){h+=`<div class="warnbox bad">⚠️ Laporan saprodi: ${esc(sp.error)}</div>`}
+    else{
+      const kk=sp.keluar,pr=v=>(v||0).toFixed(1).replace(".",",")+"%",mp=v=>`<span class="pill ${v>=0?"ok":"bad"}">${fmt(v)}</span>`;
+      if(sp.nBeda)h+=`<div class="warnbox warn">⚠️ ${sp.nBeda} barang punya satuan di kolom F yang tidak cocok dengan satuan transaksi, nilainya belum dihitung: ${esc(sp.beda.join("; "))}</div>`;
+      if(sp.nTanpa)h+=`<div class="warnbox warn">⚠️ ${sp.nTanpa} barang keluar belum punya harga penjualan (kolom E) yang terbaca, nilainya belum dihitung: ${esc(sp.tanpaHarga.join("; "))}${sp.nTanpa>sp.tanpaHarga.length?", ...":""}</div>`;
+      if(sp.nTanpaModal)h+=`<div class="warnbox warn">⚠️ ${sp.nTanpaModal} barang keluar belum punya harga pembelian (kolom D), margin-nya belum dihitung: ${esc(sp.tanpaModal.join("; "))}${sp.nTanpaModal>sp.tanpaModal.length?", ...":""}</div>`;
+      h+=`<div class="grid kpis">`
+        +kpi("🏷️","Modal (pembelian)",rp(kk.modal),"harga pembelian (kolom D)")
+        +kpi("📤","Penjualan (nilai keluar)",rp(kk.nilai),kk.n+" transaksi · harga penjualan (kolom E)")
+        +kpi("📈","Margin",`<span style="color:${kk.margin>=0?"var(--pri)":"var(--red)"}">${rp(kk.margin)}</span>`,pr(kk.pct)+" dari modal")
+        +`</div><div class="card" style="margin-bottom:12px"><h2>Nilai &amp; margin per minggu (Jumat–Kamis)</h2>`
+        +tbl(["Minggu","Modal / Pembelian (Rp)","Penjualan / Keluar (Rp)","Margin (Rp)","Margin %"],sp.minggu.map(x=>[esc(x.label),fmt(x.modal),fmt(x.keluar),mp(x.margin),pr(x.pct)]),["Total",fmt(kk.modal),fmt(kk.nilai),mp(kk.margin),pr(kk.pct)])
+        +`</div><div class="card" style="margin-bottom:12px"><h2>Barang dengan penjualan terbesar (15 teratas)</h2>`
+        +tbl(["Barang","Jumlah keluar","Modal (Rp)","Penjualan (Rp)","Margin (Rp)"],sp.barang.map(x=>[esc(x.n),fmt(x.kJml)+" "+esc(x.sat),x.modal?fmt(x.modal):"-",fmt(x.kNilai),x.modal?mp(x.margin):"-"]))
+        +`</div><div class="sub" style="margin-bottom:12px">Nilai = jumlah ÷ isi kemasan (kolom F) × harga per kemasan. Modal memakai harga pembelian (kolom D), penjualan memakai harga penjualan (kolom E). Margin = penjualan − modal, dan Margin % = margin ÷ modal × 100, dihitung dari transaksi keluar yang punya kedua harga.</div>`;
+    }
+  }
+  $("rBody").innerHTML=h;
+  bars("rHari",m.hari,"var(--blu)");
+  if(L.pipil)bars("rHariP",L.pipil.hari,"var(--blu)");
+}
+function saprodiTeks(L){
+  const sp=L.saprodi;
+  if(!sp||sp.error)return [];
+  const k=sp.keluar,pc=v=>(v||0).toFixed(1).replace(".",",")+"%";
+  return ["","*SAPRODI (DITERIMA)*","Modal (pembelian): "+rp(k.modal),"Penjualan (keluar): "+rp(k.nilai)+" ("+k.n+" transaksi)",
+    "Margin: "+rp(k.margin)+" ("+pc(k.pct)+")"]
+    .concat(sp.minggu.map(x=>"- "+x.label+": modal "+rp(x.modal)+", penjualan "+rp(x.keluar)+", margin "+rp(x.margin)+" ("+pc(x.pct)+")"));
+}
+function salinLaporan(){
+  if(!LAP)return;
+  const L=LAP,m=L.masuk,k=L.keluar;
+  const t=["*LAPORAN GUDANG JAGUNG*","Periode: "+tglID(L.dari)+" - "+tglID(L.sampai),"",
+    "*PEMBELIAN*","Kiriman: "+m.n+" lot","Berat timbang: "+fmt(m.kg)+" kg","Berat bayar: "+fmt(m.bayar)+" kg","Nilai: "+rp(m.nilai)]
+    .concat(m.jenis.map(x=>"- "+x.n+": "+fmt(x.bayar)+" kg, "+rp(x.nilai)))
+    .concat(pipilTeks(L))
+    .concat(["","*KELUAR (DO DIKIRIM)*","DO: "+k.n,"Netto: "+fmt(k.kg)+" kg","Nilai: "+rp(k.nilai)])
+    .concat(k.customer.map(x=>"- "+x.n+": "+fmt(x.kg)+" kg, "+rp(x.nilai))).concat(saprodiTeks(L)).join("\n");
+  const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  document.body.removeChild(ta);
+  alert(ok?"Ringkasan tersalin. Tinggal tempel di WhatsApp.":"Gagal menyalin otomatis.\n\n"+t);
+}
+
+function muat(){
+  $("upd").textContent="memuat...";$("err").style.display="none";
+  google.script.run
+    .withSuccessHandler(function(d){
+      if(!d||d.error){$("err").textContent="Gagal memuat: "+(d&&d.error||"data kosong");$("err").style.display="block";$("upd").textContent="-";return}
+      DATA=d;$("upd").textContent=d.updated;jagung();saprodi();pipilStokUI();
+    })
+    .withFailureHandler(function(e){$("err").textContent="Gagal memuat: "+e.message;$("err").style.display="block";$("upd").textContent="-"})
+    .getDashboardData();
+}
+jagung();saprodi();muat();
+</script>
+</body>
+</html>
